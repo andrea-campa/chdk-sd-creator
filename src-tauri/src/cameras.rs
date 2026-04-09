@@ -9,11 +9,17 @@ pub struct Camera {
     pub name: String,
     #[serde(default)]
     pub aliases: Vec<String>,
-    pub year: u16,
+    /// e.g. "IXUS / ELPH", "PowerShot SX".
+    #[serde(default)]
+    pub series: String,
+    pub year: Option<u16>,
     pub os: String,
-    pub processor: String,
+    pub processor: Option<String>,
     pub usb_pid: Option<u16>,
     pub firmwares: Vec<String>,
+    /// false when only development (trunk) builds exist.
+    #[serde(default = "yes")]
+    pub stable: bool,
     pub fi2: bool,
     pub fat32_autoboot: bool,
     /// After booting, CHDK switches to the card's first FAT32 partition.
@@ -25,6 +31,10 @@ pub struct Camera {
     pub fw_check: Vec<String>,
     #[serde(default)]
     pub notes: Vec<String>,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Deserialize)]
