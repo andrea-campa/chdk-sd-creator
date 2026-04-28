@@ -39,3 +39,802 @@ notes = [
   "The Direct Print button is the CHDK <ALT> key. Hold it to use its normal Canon function.",
   "RAW/DNG may occasionally not be saved if the shutter is pressed very quickly.",
 ]
+
+[[camera]]
+id = "a1000"
+name = "PowerShot A1000"
+series = "PowerShot A"
+os = "DryOS r31"
+processor = "DIGIC III"
+usb_pid = 0x318E
+firmwares = ["100a", "100b"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a1100"
+name = "PowerShot A1100"
+series = "PowerShot A"
+os = "DryOS r31"
+processor = "DIGIC 4"
+usb_pid = 0x31C3
+firmwares = ["100b", "100c"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a1200"
+name = "PowerShot A1200"
+series = "PowerShot A"
+os = "DryOS r47"
+processor = "DIGIC 4"
+usb_pid = 0x322B
+firmwares = ["100a", "100b", "100c"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a1300"
+name = "PowerShot A1300"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x323E
+firmwares = ["100b", "100d", "100e"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a1400"
+name = "PowerShot A1400"
+series = "PowerShot A"
+os = "DryOS r52"
+processor = "DIGIC 4"
+usb_pid = 0x3264
+firmwares = ["100b"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2000"
+name = "PowerShot A2000"
+series = "PowerShot A"
+os = "DryOS r31"
+processor = "DIGIC III"
+usb_pid = 0x3191
+firmwares = ["100a", "100b", "100c"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2100"
+name = "PowerShot A2100"
+series = "PowerShot A"
+os = "DryOS r31"
+processor = "DIGIC 4"
+usb_pid = 0x31BE
+firmwares = ["100a"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2200"
+name = "PowerShot A2200"
+series = "PowerShot A"
+os = "DryOS r47"
+processor = "DIGIC 4"
+usb_pid = 0x322A
+firmwares = ["100b", "100c", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2300"
+name = "PowerShot A2300"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x324A
+firmwares = ["100c", "100e", "100f"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2400"
+name = "PowerShot A2400"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x3249
+firmwares = ["100c", "100d", "100e"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2500"
+name = "PowerShot A2500"
+series = "PowerShot A"
+os = "DryOS r52"
+processor = "DIGIC 4"
+usb_pid = 0x3271
+firmwares = ["100a"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a2600"
+name = "PowerShot A2600"
+series = "PowerShot A"
+os = "DryOS r52"
+processor = "DIGIC 4"
+usb_pid = 0x3262
+firmwares = ["100c", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a3000"
+name = "PowerShot A3000"
+series = "PowerShot A"
+os = "DryOS r43"
+processor = "DIGIC III"
+usb_pid = 0x31F2
+firmwares = ["100b", "100c", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a3100"
+name = "PowerShot A3100"
+series = "PowerShot A"
+os = "DryOS r43"
+processor = "DIGIC III"
+usb_pid = 0x31F1
+firmwares = ["100a", "100b", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a3200"
+name = "PowerShot A3200"
+series = "PowerShot A"
+os = "DryOS r47"
+processor = "DIGIC 4"
+usb_pid = 0x3224
+firmwares = ["100a", "100c", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a3300"
+name = "PowerShot A3300"
+series = "PowerShot A"
+os = "DryOS r47"
+processor = "DIGIC 4"
+usb_pid = 0x3223
+firmwares = ["100a", "100c", "100d"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a3400"
+name = "PowerShot A3400"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x3248
+firmwares = ["100f", "101a", "101b"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a4000"
+name = "PowerShot A4000"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x3243
+firmwares = ["100c", "101a", "101b", "102a"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a410"
+name = "PowerShot A410"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x30F9
+firmwares = ["100e", "100f"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a420"
+name = "PowerShot A420"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x310F
+firmwares = ["100b"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a430"
+name = "PowerShot A430"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x30F8
+firmwares = ["100b"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a450"
+name = "PowerShot A450"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3155
+firmwares = ["100d"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a460"
+name = "PowerShot A460"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3149
+firmwares = ["100d"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a470"
+name = "PowerShot A470"
+series = "PowerShot A"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x317A
+firmwares = ["100e", "101a", "101b", "102c"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a480"
+name = "PowerShot A480"
+series = "PowerShot A"
+os = "DryOS r31"
+processor = "DIGIC III"
+usb_pid = 0x31BF
+firmwares = ["100b"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a490"
+name = "PowerShot A490"
+series = "PowerShot A"
+os = "DryOS r43"
+processor = "DIGIC III"
+usb_pid = 0x31F0
+firmwares = ["100d", "100e", "100f"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a495"
+name = "PowerShot A495"
+series = "PowerShot A"
+os = "DryOS r43"
+processor = "DIGIC III"
+usb_pid = 0x31EF
+firmwares = ["100d", "100e", "100f"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a530"
+name = "PowerShot A530"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3126
+firmwares = ["100a"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a540"
+name = "PowerShot A540"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x311B
+firmwares = ["100b"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a550"
+name = "PowerShot A550"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3150
+firmwares = ["100c"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a560"
+name = "PowerShot A560"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC III"
+usb_pid = 0x314D
+firmwares = ["100a"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a570"
+name = "PowerShot A570"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC III"
+usb_pid = 0x314C
+firmwares = ["100e", "101a"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a580"
+name = "PowerShot A580"
+series = "PowerShot A"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x3177
+firmwares = ["100c", "101b"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a590"
+name = "PowerShot A590"
+series = "PowerShot A"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x3176
+firmwares = ["100e", "101b"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a610"
+name = "PowerShot A610"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x30FD
+firmwares = ["100d", "100e", "100f"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a620"
+name = "PowerShot A620"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x30FC
+firmwares = ["100f"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a630"
+name = "PowerShot A630"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x313A
+firmwares = ["100c"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a640"
+name = "PowerShot A640"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3139
+firmwares = ["100b"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a650"
+name = "PowerShot A650"
+series = "PowerShot A"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x315B
+firmwares = ["100d"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a700"
+name = "PowerShot A700"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3117
+firmwares = ["100b"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = false
+ver_req = "vers.req"
+
+[[camera]]
+id = "a710"
+name = "PowerShot A710"
+series = "PowerShot A"
+os = "VxWorks"
+processor = "DIGIC II"
+usb_pid = 0x3138
+firmwares = ["100a"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "a720"
+name = "PowerShot A720"
+series = "PowerShot A"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x315D
+firmwares = ["100c"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "a800"
+name = "PowerShot A800"
+series = "PowerShot A"
+os = "DryOS r47"
+processor = "DIGIC III"
+usb_pid = 0x3226
+firmwares = ["100b", "100c"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "a810"
+name = "PowerShot A810"
+series = "PowerShot A"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x323F
+firmwares = ["100b", "100d", "100e"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "d10"
+name = "PowerShot D10"
+series = "PowerShot D"
+os = "DryOS r31"
+processor = "DIGIC 4"
+usb_pid = 0x31BC
+firmwares = ["100a", "100b"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "d20"
+name = "PowerShot D20"
+series = "PowerShot D"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x3242
+firmwares = ["100b"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "d30"
+name = "PowerShot D30"
+series = "PowerShot D"
+os = "DryOS r50"
+processor = "DIGIC 4"
+usb_pid = 0x3284
+firmwares = ["100a"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "g10"
+name = "PowerShot G10"
+series = "PowerShot G"
+os = "DryOS r31"
+processor = "DIGIC 4"
+usb_pid = 0x318F
+firmwares = ["102a", "103b", "104a"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "g11"
+name = "PowerShot G11"
+series = "PowerShot G"
+os = "DryOS r39"
+processor = "DIGIC 4"
+usb_pid = 0x31DF
+firmwares = ["100f", "100h", "100j", "100k", "100l"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "g12"
+name = "PowerShot G12"
+series = "PowerShot G"
+os = "DryOS r45"
+processor = "DIGIC 4"
+usb_pid = 0x320F
+firmwares = ["100c", "100e", "100f", "100g"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "g15"
+name = "PowerShot G15"
+series = "PowerShot G"
+os = "DryOS r51"
+processor = "DIGIC 5"
+usb_pid = 0x3258
+firmwares = ["100b", "100e"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "g16"
+name = "PowerShot G16"
+series = "PowerShot G"
+os = "DryOS r52"
+processor = "DIGIC 6"
+usb_pid = 0x3274
+firmwares = ["100h", "101a", "101b", "101c"]
+stable = true
+fi2 = false
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "g1x"
+name = "PowerShot G1 X"
+series = "PowerShot G"
+os = "DryOS r49"
+processor = "DIGIC 5"
+usb_pid = 0x3233
+firmwares = ["100e", "100f", "100g", "101a"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = true
+ver_req = "ver.req"
+
+[[camera]]
+id = "g5x"
+name = "PowerShot G5 X"
+series = "PowerShot G"
+os = "DryOS r58"
+processor = "DIGIC 6"
+usb_pid = 0x32B3
+firmwares = ["100c", "101a", "101b", "101c", "101d", "101e", "110a"]
+stable = true
+fi2 = true
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "g7"
+name = "PowerShot G7"
+series = "PowerShot G"
+os = "VxWorks"
+processor = "DIGIC III"
+usb_pid = 0x3125
+firmwares = ["100e", "100g", "100i", "100j"]
+stable = true
+fi2 = false
+fat32_autoboot = false
+multipart = true
+ver_req = "vers.req"
+
+[[camera]]
+id = "g7x"
+name = "PowerShot G7 X"
+series = "PowerShot G"
+os = "DryOS r55"
+processor = "DIGIC 6"
+usb_pid = 0x329D
+firmwares = ["100b", "100c", "100d"]
+stable = true
+fi2 = false
+fat32_autoboot = true
+multipart = false
+ver_req = "ver.req"
+
+[[camera]]
+id = "g9"
+name = "PowerShot G9"
+series = "PowerShot G"
+os = "DryOS r23"
+processor = "DIGIC III"
+usb_pid = 0x315A
+firmwares = ["100d", "100f", "100g", "100h", "100i"]
+stable = true
+fi2 = true
+fat32_autoboot = false
+multipart = true
+ver_req = "ver.req"
+
