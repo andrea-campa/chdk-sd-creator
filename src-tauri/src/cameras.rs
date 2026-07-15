@@ -64,8 +64,16 @@ mod tests {
     fn registry_parses() {
         let cams = super::all();
         assert!(!cams.is_empty());
+        assert!(cams.len() > 100, "expected the full CHDK camera list");
+        let mut ids: Vec<_> = cams.iter().map(|c| &c.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), cams.len(), "duplicate camera ids");
+        assert!(cams.iter().all(|c| !c.firmwares.is_empty()));
+
         let ixus90 = super::find("ixus90_sd790").unwrap();
+        assert_eq!(ixus90.name, "IXUS 90 IS"); // from cameras.overrides.toml
         assert_eq!(ixus90.usb_pid, Some(0x3174));
-        assert!(!ixus90.fat32_autoboot);
+        assert!(!ixus90.fat32_autoboot && ixus90.multipart && ixus90.fi2);
     }
 }
