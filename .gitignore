@@ -5,3 +5,6 @@
 # macOS
 .DS_Store
 ._*
+
+# Superpowers scratch (plan ledgers, briefs, review packages)
+/.superpowers/

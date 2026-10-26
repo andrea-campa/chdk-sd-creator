@@ -128,7 +128,7 @@ cargo test
 An opt-in end-to-end test runs the real install flow against a macOS disk image instead of an SD card:
 
 ```bash
-hdiutil create -size 64m -fs "MS-DOS FAT16" -volname CHDKTEST -layout MBRSPUD /tmp/t.dmg
+hdiutil create -size 4g -fs "MS-DOS FAT16" -volname CHDKTEST -layout MBRSPUD /tmp/t.dmg
 hdiutil attach /tmp/t.dmg          # note the diskNs1 device
 CHDK_TEST_DEVICE=diskNs1 cargo test --test disk_image -- --ignored --nocapture
 ```
