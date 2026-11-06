@@ -61,6 +61,26 @@ fn install_on_disk_image() {
         .expect("card gone after format");
     println!("after FAT16 format: {c:?}");
     assert_eq!(c.fat, "FAT16");
+    if card.disk_size > 3_000_000_000 {
+        // Big card: a small boot partition, and the photos partition keeps
+        // almost everything. (0.1.0 used a fixed 2 GB boot partition.)
+        assert!(
+            c.size < 256_000_000,
+            "boot partition is {} bytes, expected < 256 MB",
+            c.size
+        );
+        let data = c.data_partition().expect("no FAT32 data partition");
+        assert!(
+            data.free > card.disk_size / 2,
+            "the photos partition only has {} bytes free",
+            data.free
+        );
+    } else {
+        assert!(
+            c.data_partition().is_none(),
+            "small card should be one partition"
+        );
+    }
 }
 
 /// Read-only: print what the card list would show.

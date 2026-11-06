@@ -309,10 +309,11 @@ function renderFormatBox() {
   if (!ready && !card.locked) box.open = true;
   if (needsFat16()) {
     $("#format-summary").textContent = ready ? "Reformat as FAT16 (optional)…" : "Format as FAT16 for autoboot…";
-    $("#format-desc").textContent = card.disk_size > 2.15e9
+    const big = card.disk_size > 2.15e9;
+    $("#format-desc").textContent = big
       ? (cam.multipart
-          ? `The card gets a 2 GB FAT16 partition the camera boots from, and a FAT32 partition with the rest of the space, where CHDK and your photos live.`
-          : `The card gets a 2 GB FAT16 partition, which the camera uses for CHDK and your photos. The rest of the card becomes a second partition that only your computer sees.`)
+          ? `The card gets a small FAT16 boot partition, which is all CHDK needs to start, and a FAT32 partition with almost the whole card, where CHDK and your photos live.`
+          : `The card gets a small FAT16 boot partition, which the camera uses for CHDK and your photos. The rest of the card becomes a second partition that only your computer sees.`)
       : "The whole card becomes one FAT16 partition the camera can autoboot from.";
   } else {
     $("#format-summary").textContent = "Format as a clean FAT32 card (optional)…";

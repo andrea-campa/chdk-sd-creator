@@ -1,6 +1,6 @@
 //! macOS implementation, built on `diskutil`.
 
-use super::{Card, FormatLayout, Partition, FAT16_MAX};
+use super::{plan, Card, FormatLayout, Partition};
 use crate::bootsector::{self, FatKind};
 use anyhow::{anyhow, bail, Context, Result};
 use plist::{Dictionary, Value};
@@ -268,37 +268,9 @@ pub fn format(device: &str, layout: FormatLayout) -> Result<()> {
         );
     }
     let whole = format!("/dev/{}", card.whole_disk);
-    match layout {
-        FormatLayout::Fat32 => {
-            run(
-                "diskutil",
-                &["eraseDisk", "FAT32", "CANON_DC", "MBRFormat", &whole],
-            )?;
-        }
-        FormatLayout::Fat16 if card.disk_size <= FAT16_MAX + FAT16_MAX / 20 => {
-            run(
-                "diskutil",
-                &["eraseDisk", "MS-DOS FAT16", "CANON_DC", "MBRFormat", &whole],
-            )?;
-        }
-        FormatLayout::Fat16 => {
-            run(
-                "diskutil",
-                &[
-                    "partitionDisk",
-                    &whole,
-                    "2",
-                    "MBR",
-                    "MS-DOS FAT16",
-                    "CANON_DC",
-                    "2000M",
-                    "MS-DOS FAT32",
-                    "EXTRA",
-                    "R",
-                ],
-            )?;
-        }
-    }
+    let image = plan(layout, card.disk_size).diskutil("CANON_DC");
+    let args = image.with_disk(&whole);
+    run("diskutil", &args)?;
     Ok(())
 }
 
