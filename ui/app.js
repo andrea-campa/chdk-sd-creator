@@ -70,6 +70,8 @@ function reachable(step) {
 
 /* ---------- navigation ---------- */
 
+/* Every way into a step goes through here, so each panel is always drawn
+   for the camera, card and method chosen right now. */
 function go(step) {
   if (state.busy || !reachable(step)) return;
   state.step = step;
@@ -376,6 +378,8 @@ async function loadBuilds() {
   if (!cam.stable && state.channel === "stable") state.channel = "trunk";
   $("#verreq-name").textContent = cam.ver_req;
   $$("#channel button").forEach((b) => b.classList.toggle("on", b.dataset.channel === state.channel));
+  // Never show the previous camera's builds while this camera's are fetched.
+  state.builds = [];
   renderFirmwares(null);
   $("#fw-status").textContent = "Checking which builds are available…";
   const req = ++buildsReq;
