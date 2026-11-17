@@ -242,6 +242,15 @@ pub fn make_bootable(device: &str) -> Result<FatKind> {
     let card = writable_card(device)?;
     let whole = format!("/dev/{}", card.whole_disk);
     let raw = format!("/dev/r{}", card.device);
+    let raw_whole = format!("/dev/r{}", card.whole_disk);
+    // Before unmounting anything: the camera finds CHDK through the partition
+    // table, so check it while the card is still mounted and can be left useful.
+    let kind = read_raw(&raw, &card)
+        .and_then(|path| bootsector::read_kind(&path))
+        .and_then(|kind| {
+            read_raw(&raw_whole, &card).and_then(|path| bootsector::check_layout(&path, kind))?;
+            Ok(kind)
+        })?;
     // Unmount every partition: while any is mounted (FSKit holds the whole
     // device open), macOS refuses raw writes even as root.
     run("diskutil", &["unmountDisk", &whole])?;
@@ -254,9 +263,22 @@ pub fn make_bootable(device: &str) -> Result<FatKind> {
     });
     // Remount even if patching failed, so the card doesn't vanish.
     let remount = run("diskutil", &["mountDisk", &whole]);
-    let kind = result?;
+    result?;
     remount?;
     Ok(kind)
+}
+
+/// A raw device path this app can read, or an error saying what to do.
+fn read_raw(path: &str, card: &Card) -> Result<String> {
+    match std::fs::File::open(path) {
+        Ok(_) => Ok(path.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => bail!(
+            "macOS blocked reading “{}”. Give CHDK SD Creator Full Disk Access, \
+             then run Install again. The CHDK files are already on the card.",
+            card.name
+        ),
+        Err(e) => Err(e).with_context(|| format!("opening {path}")),
+    }
 }
 
 pub fn format(device: &str, layout: FormatLayout) -> Result<()> {

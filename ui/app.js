@@ -329,7 +329,7 @@ function renderMethod() {
   if (!cam.fi2) state.method = "autoboot";
   $(`input[name=method][value=${state.method}]`).checked = true;
   $("#method-fs-hint").textContent = needsFat16()
-    ? `Autoboot on the ${cam.name} needs a FAT16 card (2 GB partition at most). A FAT32 card has to be erased and reformatted in the next step.`
+    ? `Autoboot on the ${cam.name} needs a FAT16 partition to start from. A FAT32 card has to be erased and reformatted in the next step.`
     : "Works with the card as it is: CHDK files are added without erasing anything.";
 }
 
