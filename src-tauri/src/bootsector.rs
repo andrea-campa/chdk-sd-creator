@@ -64,41 +64,41 @@ const FAT_TYPES: [u8; 5] = [0x04, 0x06, 0x0B, 0x0C, 0x0E];
 /// `mbr` is the disk's first 512 bytes (or the volume's own boot sector when
 /// the card has no partition table at all, i.e. a "superfloppy").
 ///
-/// - FAT16: the first FAT partition must be the first entry and active.
-/// - FAT32: some FAT partition must be active.
+/// - FAT16: the first partition slot must be the FAT16 volume (and must not be
+///   hidden with type 0x00), because older firmware only looks there.
+/// - FAT32: the volume must be an ordinary (unhidden) FAT partition somewhere.
+///
+/// The active (0x80) flag is deliberately not required: `diskutil`, which
+/// formats every card for this app, never sets it, and the cameras that
+/// autoboot from FAT16 boot from the first slot whether it is flagged or not.
 pub fn layout_ok(mbr: &[u8], kind: FatKind) -> Result<()> {
     if mbr.len() < SECTOR || mbr[510] != 0x55 || mbr[511] != 0xAA {
         return Ok(()); // no partition table to judge
     }
-    let entries: Vec<&[u8]> = (0..4)
-        .map(|i| &mbr[446 + 16 * i..446 + 16 * (i + 1)])
-        .filter(|e| FAT_TYPES.contains(&e[4]))
-        .collect();
-    if entries.is_empty() {
+    let slot = |i: usize| &mbr[446 + 16 * i..446 + 16 * (i + 1)];
+    // Used means the slot is not empty: a hidden (type 0x00) partition keeps
+    // its boot indicator, CHS start and start LBA in a real table.
+    let present = |e: &[u8]| e.iter().any(|&b| b != 0);
+    let fat = |e: &[u8]| FAT_TYPES.contains(&e[4]);
+    let fat16 = |e: &[u8]| matches!(e[4], 0x04 | 0x06 | 0x0E);
+    if (0..4).all(|i| !present(slot(i))) {
         return Ok(()); // superfloppy: the volume boot sector's own bytes
     }
-    let active = |e: &[u8]| e[0] == 0x80;
     match kind {
         FatKind::Fat16 => {
-            if entries[0][4] != 0x06 && entries[0][4] != 0x0E && entries[0][4] != 0x04 {
+            if !fat16(slot(0)) {
                 bail!(
-                    "this card's FAT16 partition is not the first partition, so the camera \
-                     won't find CHDK on it. Format the card with this app (Autoboot method) \
-                     to fix it."
-                );
-            }
-            if !active(entries[0]) {
-                bail!(
-                    "the card's FAT16 partition is not marked active, so the camera won't \
-                     boot from it. Format the card with this app (Autoboot method) to fix it."
+                    "the FAT16 partition on this card is not the first partition, so the \
+                     camera won't find CHDK on it. Format the card with this app (Autoboot \
+                     method), or use the Firmware Update method, which doesn't need it."
                 );
             }
         }
         FatKind::Fat32 => {
-            if !entries.iter().any(|e| active(e)) {
+            if !(0..4).any(|i| fat(slot(i))) {
                 bail!(
-                    "no partition on this card is marked active, so the camera won't boot \
-                     from it. Format the card with this app (Autoboot method) to fix it."
+                    "no FAT32 partition on this card is visible to the camera, so it won't \
+                     boot from it. Format the card with this app (Autoboot method)."
                 );
             }
         }
@@ -220,6 +220,7 @@ mod tests {
     fn part(status: u8, ty: u8, start_lba: u32) -> [u8; 16] {
         let mut e = [0u8; 16];
         e[0] = status;
+        e[1..4].copy_from_slice(&[0x01, 0x01, 0x00]); // CHS start, non-zero
         e[4] = ty;
         e[8..12].copy_from_slice(&start_lba.to_le_bytes());
         e
@@ -241,6 +242,26 @@ mod tests {
     }
 
     #[test]
+    fn accepts_the_layout_diskutil_writes() {
+        // `diskutil partitionDisk … MBR` writes no 0x80 status byte (checked on
+        // macOS 27.0.1). The app's own cards must pass its own check, or every
+        // autoboot install asks the user to reformat a card that is already fine.
+        let two_part = mbr(&[part(0x00, 0x06, 63), part(0x00, 0x0B, 131_103)]);
+        assert!(layout_ok(&two_part, FatKind::Fat16).is_ok());
+        let one_fat16 = mbr(&[part(0x00, 0x06, 63)]);
+        assert!(layout_ok(&one_fat16, FatKind::Fat16).is_ok());
+        let one_fat32 = mbr(&[part(0x00, 0x0B, 63)]);
+        assert!(layout_ok(&one_fat32, FatKind::Fat32).is_ok());
+    }
+
+    #[test]
+    fn accepts_fat32_hidden_behind_another_type() {
+        // `diskutil` marks the type as FAT32_LBA (0x0C); 0x0B and 0x0C both count.
+        let m = mbr(&[part(0x00, 0x0C, 63)]);
+        assert!(layout_ok(&m, FatKind::Fat32).is_ok());
+    }
+
+    #[test]
     fn rejects_fat16_not_first() {
         let err = layout_ok(
             &mbr(&[part(0x80, 0x0C, 63), part(0x00, 0x06, 2048)]),
@@ -252,16 +273,17 @@ mod tests {
     }
 
     #[test]
-    fn rejects_inactive_boot_partition() {
-        assert!(layout_ok(&mbr(&[part(0x00, 0x06, 63)]), FatKind::Fat16).is_err());
+    fn rejects_hidden_boot_partition() {
+        // Type 0x00: the entry is hidden from the OS, so the camera can't see it.
+        assert!(layout_ok(&mbr(&[part(0x00, 0x00, 63)]), FatKind::Fat16).is_err());
     }
 
     #[test]
-    fn fat32_cards_only_need_an_active_partition() {
+    fn fat32_cards_only_need_a_visible_fat_partition() {
         // On FAT32-autoboot cameras the boot volume may sit anywhere.
-        let anywhere = mbr(&[part(0x80, 0x0C, 63), part(0x00, 0x06, 0)]);
+        let anywhere = mbr(&[part(0x00, 0x83, 63), part(0x80, 0x0C, 0)]);
         assert!(layout_ok(&anywhere, FatKind::Fat32).is_ok());
-        assert!(layout_ok(&mbr(&[part(0x00, 0x0C, 63)]), FatKind::Fat32).is_err());
+        assert!(layout_ok(&mbr(&[part(0x00, 0x00, 63)]), FatKind::Fat32).is_err());
     }
 
     #[test]
@@ -282,5 +304,20 @@ mod tests {
         assert!(!is_safe_patch_path("/dev/disk4s1"));
         assert!(!is_safe_patch_path("/Users/me/file.img"));
         assert!(!is_safe_patch_path("/dev/rdisk4; rm -rf /"));
+    }
+
+    #[test]
+    fn root_helper_only_patches_card_devices() {
+        // The admin re-run accepts any argv[2]; nothing but these two calls
+        // stops it writing to another disk as root, and keeps it root.
+        let source = include_str!("main.rs");
+        assert!(
+            source.contains("!chdk_sd_creator_lib::bootsector::is_safe_patch_path(path)"),
+            "main.rs no longer calls is_safe_patch_path"
+        );
+        assert!(
+            source.contains("leave_admin_session()"),
+            "the root re-run must drop its admin session before patching"
+        );
     }
 }
