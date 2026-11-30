@@ -304,6 +304,36 @@ async fn install(
     })
 }
 
+/// Called by the root re-run (`--patch-bootsector`) before it does anything
+/// else: a process that keeps administrator rights must not outlive its one
+/// write. Run again on the same image, the earlier admin's saved credentials
+/// let it patch without asking anyone.
+///
+/// It tries to join a fresh audit session, which removes that saved identity.
+/// The public libbsm call is used because private "my id" symbols that some
+/// tools use hang while `ps` is blocked in the kernel.
+pub fn leave_admin_session() {
+    #[cfg(target_os = "macos")]
+    for _ in 0..5 {
+        if join_new_audit_session() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn join_new_audit_session() -> bool {
+    #[link(name = "bsm")]
+    unsafe extern "C" {
+        fn audit_session_port(asid: i32, auditport: *mut u32) -> i32;
+        fn audit_session_join(port: u32) -> i32;
+    }
+    // AUDIT_SESSION_INVALID = -1: a new session with no audit port.
+    let mut port = 0u32;
+    unsafe { audit_session_port(-1, &mut port) == 0 && audit_session_join(port) == 0 }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
