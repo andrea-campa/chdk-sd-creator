@@ -55,8 +55,9 @@ pub fn patch(sector: &mut [u8]) -> Result<FatKind> {
     Ok(kind)
 }
 
-/// FAT partition types in an MBR entry.
-const FAT_TYPES: [u8; 5] = [0x04, 0x06, 0x0B, 0x0C, 0x0E];
+/// FAT partition types: hidden FAT12 (0x01), FAT16 (0x04/0x06/0x0E) and FAT32
+/// (0x0B/0x0C).
+const FAT_TYPES: [u8; 6] = [0x01, 0x04, 0x06, 0x0B, 0x0C, 0x0E];
 
 /// Check the partition table in front of a volume boot sector, which is what
 /// the camera's firmware reads when it decides where to look for DISKBOOT.BIN.
@@ -107,7 +108,7 @@ pub fn layout_ok(mbr: &[u8], kind: FatKind) -> Result<()> {
 }
 
 /// Read a physical block device's first sector, read-only.
-fn read_sector(path: &str) -> Result<[u8; SECTOR]> {
+pub fn read_sector(path: &str) -> Result<[u8; SECTOR]> {
     let mut f = File::open(path).with_context(|| format!("opening {path}"))?;
     let mut sector = [0u8; SECTOR];
     f.read_exact(&mut sector)
@@ -137,6 +138,42 @@ pub fn is_safe_patch_path(path: &str) -> bool {
     };
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     digits(disk) && part.map_or(true, |p| p == "1")
+}
+
+/// Set the active flag on partition `slot` of a whole disk, in place.
+/// Used by the administrator re-run when macOS refuses the direct write.
+pub fn set_active_device(path: &str, slot: usize) -> Result<()> {
+    if slot > 3 {
+        bail!("partition slot {slot} does not exist");
+    }
+    let mut f = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .with_context(|| format!("opening {path}"))?;
+    let mut sector = [0u8; SECTOR];
+    f.read_exact(&mut sector)
+        .context("reading the partition table")?;
+    sector[446 + 16 * slot] = 0x80;
+    f.seek(SeekFrom::Start(0))?;
+    f.write_all(&sector)
+        .context("writing the partition table")?;
+    // Raw devices reject the F_FULLFSYNC ioctl behind sync_all; a returned
+    // write is as durable as the kernel lets them be.
+    let _ = f.sync_all();
+    Ok(())
+}
+
+/// Patch a volume's boot sector, first checking the partition table of
+/// `whole` (the disk that holds it) when one is given. The camera only boots
+/// from a layout it can find, so refusing beats writing a signature that
+/// never gets used.
+pub fn patch_checked(volume: &str, whole: Option<&str>) -> Result<FatKind> {
+    let kind = read_kind(volume)?;
+    if let Some(whole) = whole {
+        check_layout(whole, kind)?;
+    }
+    patch_device(volume)
 }
 
 /// Patch the boot sector of a block device (or image file) in place.

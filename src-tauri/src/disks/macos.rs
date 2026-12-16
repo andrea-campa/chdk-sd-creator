@@ -4,6 +4,8 @@ use super::{plan, Card, FormatLayout, Partition};
 use crate::bootsector::{self, FatKind};
 use anyhow::{anyhow, bail, Context, Result};
 use plist::{Dictionary, Value};
+use std::fs::OpenOptions;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::process::Command;
 
@@ -189,12 +191,6 @@ pub fn writable_card(device: &str) -> Result<Card> {
     Ok(card)
 }
 
-fn is_permission_denied(e: &anyhow::Error) -> bool {
-    e.chain()
-        .filter_map(|c| c.downcast_ref::<std::io::Error>())
-        .any(|io| io.kind() == std::io::ErrorKind::PermissionDenied)
-}
-
 fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
@@ -203,15 +199,18 @@ fn applescript_string(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', r"\\").replace('"', "\\\""))
 }
 
-/// Re-run this executable as root (via the standard macOS password prompt)
-/// just to patch the boot sector.
-fn patch_elevated(raw: &str) -> Result<FatKind> {
+/// Re-run this executable as root (via the standard macOS password prompt),
+/// just to patch the boot sector. Returns the FAT flavour it found.
+///
+/// A failure here is reported only if nothing else can work: callers keep
+/// trying other ways and show their own error when all of them fail.
+pub fn patch_elevated(path: &str) -> Result<FatKind> {
     let exe = std::env::current_exe()?;
     let shell = format!(
         "{} {} {}",
         sh_quote(&exe.to_string_lossy()),
         crate::PATCH_FLAG,
-        sh_quote(raw)
+        sh_quote(path)
     );
     let script = format!(
         "do shell script {} with administrator privileges with prompt {}",
@@ -221,16 +220,11 @@ fn patch_elevated(raw: &str) -> Result<FatKind> {
     let out = Command::new("osascript").args(["-e", &script]).output()?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr);
+        let err = err.trim();
         if err.contains("-128") {
             bail!("password prompt was cancelled; the card was not made bootable");
         }
-        if err.contains("Operation not permitted") {
-            bail!(
-                "macOS blocked raw access to the card. Give CHDK SD Creator Full Disk Access, \
-                 then run Install again. The CHDK files are already on the card."
-            );
-        }
-        bail!("could not patch boot sector: {}", err.trim());
+        bail!("{err}");
     }
     match String::from_utf8_lossy(&out.stdout).trim() {
         "FAT32" => Ok(FatKind::Fat32),
@@ -245,27 +239,46 @@ pub fn make_bootable(device: &str) -> Result<FatKind> {
     let raw_whole = format!("/dev/r{}", card.whole_disk);
     // Before unmounting anything: the camera finds CHDK through the partition
     // table, so check it while the card is still mounted and can be left useful.
-    let kind = read_raw(&raw, &card)
+    // One password prompt covers both raw reads and the patch: with Full Disk
+    // Access the app reads directly; without it the administrator re-run does.
+    let check = read_raw(&raw, &card)
         .and_then(|path| bootsector::read_kind(&path))
         .and_then(|kind| {
             read_raw(&raw_whole, &card).and_then(|path| bootsector::check_layout(&path, kind))?;
             Ok(kind)
-        })?;
+        });
+    let kind = match check {
+        Ok(kind) => Some(kind),
+        Err(e) if is_permission_denied(&e) => None,
+        Err(e) => return Err(e),
+    };
     // Unmount every partition: while any is mounted (FSKit holds the whole
     // device open), macOS refuses raw writes even as root.
     run("diskutil", &["unmountDisk", &whole])?;
-    let result = bootsector::patch_device(&raw).or_else(|e| {
-        if is_permission_denied(&e) {
-            patch_elevated(&raw)
-        } else {
-            Err(e)
-        }
-    });
+    let result = match kind {
+        Some(_) => bootsector::patch_device(&raw)
+            .or_else(|e| patch_elevated(&raw).map_err(|_| e))
+            .or_else(|e| patch_elevated(&format!("/dev/{}", card.device)).map_err(|_| e)),
+        // Nothing readable yet: check the layout before writing anything.
+        None => patch_elevated_checked(&raw, &raw_whole),
+    };
     // Remount even if patching failed, so the card doesn't vanish.
     let remount = run("diskutil", &["mountDisk", &whole]);
-    result?;
+    let kind = result?;
     remount?;
     Ok(kind)
+}
+
+/// The administrator path for a card the app cannot read itself: one root
+/// re-run checks the partition table, then patches the boot sector.
+fn patch_elevated_checked(raw: &str, raw_whole: &str) -> Result<FatKind> {
+    patch_elevated(&format!("{raw} --whole {raw_whole}"))
+}
+
+fn is_permission_denied(e: &anyhow::Error) -> bool {
+    e.chain()
+        .filter_map(|c| c.downcast_ref::<std::io::Error>())
+        .any(|io| io.kind() == std::io::ErrorKind::PermissionDenied)
 }
 
 /// A raw device path this app can read, or an error saying what to do.
@@ -293,6 +306,67 @@ pub fn format(device: &str, layout: FormatLayout) -> Result<()> {
     let image = plan(layout, card.disk_size).diskutil("CANON_DC");
     let args = image.with_disk(&whole);
     run("diskutil", &args)?;
+    // Old Canon firmware only boots from an active (0x80) first partition, and
+    // no diskutil call sets that flag. Set it now, while the disk is unmounted.
+    let raw_whole = format!("/dev/r{}", card.whole_disk);
+    let mut mbr = bootsector::read_sector(&raw_whole).map_err(|e| anyhow!("{e:#}"))?;
+    let Some(slot) = mark_boot_partition_active(&mut mbr)? else {
+        return Ok(());
+    };
+    run("diskutil", &["unmountDisk", &whole])?;
+    // macOS 26+ refuses writes to the whole device even on disk images, so
+    // the administrator re-run is the usual path; the direct write is tried
+    // only if it fails, and the unmount is undone whatever happens.
+    let result = set_active_elevated(&whole, slot).or_else(|_| write_active_flag(&raw_whole));
+    run("diskutil", &["mountDisk", &whole]).ok();
+    result
+}
+
+/// Set the active (boot) flag on the first partition, in an in-memory MBR.
+///
+/// Returns the partition slot that was flagged, or `None` when the first slot
+/// is not a FAT partition or is already active. Never invents a flag for a
+/// layout the camera would not boot from anyway.
+pub fn mark_boot_partition_active(mbr: &mut [u8]) -> Result<Option<usize>> {
+    if mbr.len() < 512 || mbr[510] != 0x55 || mbr[511] != 0xAA {
+        return Ok(None);
+    }
+    let entry = &mbr[446..446 + 16];
+    // An empty slot: the volume boot sector's own bytes, so no table to edit.
+    if entry.iter().all(|&b| b == 0) {
+        return Ok(None);
+    }
+    if !matches!(entry[4], 0x01 | 0x04 | 0x06 | 0x0B | 0x0C | 0x0E) {
+        return Ok(None);
+    }
+    // Only one entry may carry the flag; clear any stray ones first.
+    for slot in 0..4 {
+        mbr[446 + 16 * slot] = 0;
+    }
+    mbr[446] = 0x80;
+    Ok(Some(0))
+}
+
+/// Mark the whole disk's first partition active through the administrator
+/// prompt, which also carries the unmounted disk through the change.
+fn set_active_elevated(whole: &str, slot: usize) -> Result<()> {
+    patch_elevated(&format!("{whole} --set-active {slot}")).map(|_| ())
+}
+
+/// Write the active flag of partition 1 straight to the whole disk, for when
+/// the administrator prompt is not needed.
+fn write_active_flag(whole: &str) -> Result<()> {
+    let mut f = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(whole)
+        .with_context(|| format!("opening {whole}"))?;
+    let mut sector = [0u8; 512];
+    f.read_exact(&mut sector)?;
+    mark_boot_partition_active(&mut sector)?;
+    f.seek(SeekFrom::Start(0))?;
+    f.write_all(&sector)?;
+    f.sync_all()?;
     Ok(())
 }
 
