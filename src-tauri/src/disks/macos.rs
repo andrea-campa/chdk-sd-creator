@@ -395,4 +395,53 @@ mod tests {
         assert_eq!(sh_quote("/a b/it's"), r"'/a b/it'\''s'");
         assert_eq!(applescript_string(r#"say "hi" \"#), r#""say \"hi\" \\""#);
     }
+
+    fn mbr(entries: &[([u8; 3], u8, [u8; 4])]) -> Vec<u8> {
+        let mut b = vec![0u8; 512];
+        for (i, (chs, ty, start)) in entries.iter().enumerate() {
+            let e = 446 + 16 * i;
+            b[e + 1..e + 4].copy_from_slice(chs);
+            b[e + 4] = *ty;
+            b[e + 8..e + 12].copy_from_slice(start);
+        }
+        b[510] = 0x55;
+        b[511] = 0xAA;
+        b
+    }
+
+    const DISKUTIL_FAT16: ([u8; 3], u8, [u8; 4]) = ([0xfe, 0xff, 0xff], 0x06, [0, 8, 0, 0]);
+    const DISKUTIL_FAT32: ([u8; 3], u8, [u8; 4]) = ([0xfe, 0xff, 0xff], 0x0b, [0, 0xf8, 1, 0]);
+
+    #[test]
+    fn marks_the_first_partition_active() {
+        // What `diskutil partitionDisk ... MBR` leaves behind: no 0x80 flag.
+        let mut b = mbr(&[DISKUTIL_FAT16, DISKUTIL_FAT32]);
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), Some(0));
+        assert_eq!(b[446], 0x80);
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), Some(0));
+        assert_eq!(b[446], 0x80);
+    }
+
+    #[test]
+    fn refuses_layouts_without_a_fat_first_partition() {
+        // A hidden first slot cannot be the boot partition.
+        let mut b = mbr(&[([0xfe, 0xff, 0xff], 0x00, [0, 8, 0, 0]), DISKUTIL_FAT32]);
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), None);
+        assert_eq!(b[446], 0x00);
+        // Something else entirely in slot 0.
+        let mut b = mbr(&[([0xfe, 0xff, 0xff], 0x83, [0, 8, 0, 0])]);
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), None);
+        // No partition table at all.
+        let mut b = vec![0u8; 512];
+        b[510] = 0x55;
+        b[511] = 0xAA;
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), None);
+    }
+
+    #[test]
+    fn an_empty_partition_table_is_left_alone() {
+        let mut b = mbr(&[]);
+        assert_eq!(mark_boot_partition_active(&mut b).unwrap(), None);
+        assert_eq!(b[446], 0);
+    }
 }

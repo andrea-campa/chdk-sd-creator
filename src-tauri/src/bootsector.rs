@@ -349,7 +349,7 @@ mod tests {
         // stops it writing to another disk as root, and keeps it root.
         let source = include_str!("main.rs");
         assert!(
-            source.contains("!chdk_sd_creator_lib::bootsector::is_safe_patch_path(path)"),
+            source.contains("if !is_safe_patch_path(path) {"),
             "main.rs no longer calls is_safe_patch_path"
         );
         assert!(
